@@ -1,399 +1,60 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { solicitar } from "../services/api";
 import useFetch from "../hooks/useFetch";
-import { coincideBusqueda } from "../utils/buscar";
+import { obtenerImagenInventario } from "../utils/imagenesInventario";
+import Notificacion from "../components/Notificacion";
 import VentanaConfirmacion from "../components/VentanaConfirmacion";
-
-// Validamos los datos con las mismas reglas que el backend.
-const validarCategoria = (nombre, descripcion) => {
-    if (!nombre.trim()) {
-        return "El nombre de la categoría es obligatorio.";
-    }
-
-    if (nombre.trim().length > 100) {
-        return "El nombre no puede superar los 100 caracteres.";
-    }
-
-    if (descripcion.trim().length > 255) {
-        return "La descripción no puede superar los 255 caracteres.";
-    }
-
-    return "";
-};
+import BannerInterno from "../components/BannerInterno";
+import imagenBanner from "../assets/productos/almacen.jpg";
 
 function Categorias() {
-    // Pedimos las categorías con el hook genérico.
-    const {
-        datos: categorias,
-        cargando,
-        error,
-        setError,
-        recargar: cargarCategorias
-    } = useFetch("/categorias");
-
-    // Formulario de registro (arriba de la página).
+    const { datos: categorias, cargando, error, recargar: cargarCategorias } = useFetch("/categorias");
+    const [busqueda, setBusqueda] = useState("");
+    const [modalAbierto, setModalAbierto] = useState(false);
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
-    const [mensaje, setMensaje] = useState("");
-
-    // Texto del buscador de la tabla.
-    const [busqueda, setBusqueda] = useState("");
-
-    // Categoría que se quiere eliminar (abre la ventana de confirmación).
-    const [categoriaAEliminar, setCategoriaAEliminar] = useState(null);
+    const [idEditar, setIdEditar] = useState(null);
+    const [guardando, setGuardando] = useState(false);
+    const [aviso, setAviso] = useState({ mensaje: "", tipo: "exito" });
+    const [confirmacion, setConfirmacion] = useState(null);
     const [eliminando, setEliminando] = useState(false);
+    const filtradas = categorias.filter((c) => c.nombre?.toLocaleLowerCase("es").includes(busqueda.toLocaleLowerCase("es")));
 
-    // Categorías que coinciden con lo que se escribió en el buscador.
-    const categoriasFiltradas = categorias.filter((categoria) =>
-        coincideBusqueda(busqueda, [categoria.nombre, categoria.descripcion])
-    );
-
-    // Ventana de edición: null cuando está cerrada.
-    const [categoriaEditando, setCategoriaEditando] = useState(null);
-    const [errorEdicion, setErrorEdicion] = useState("");
-    const [guardandoEdicion, setGuardandoEdicion] = useState(false);
-
-    const limpiarFormulario = () => {
-        setNombre("");
-        setDescripcion("");
-    };
-
-    const cerrarEdicion = () => {
-        setCategoriaEditando(null);
-        setErrorEdicion("");
-    };
-
-    // La ventana también se cierra con la tecla Escape.
-    useEffect(() => {
-        if (!categoriaEditando) return;
-
-        const manejarTecla = (e) => {
-            if (e.key === "Escape") {
-                cerrarEdicion();
-            }
-        };
-
-        window.addEventListener("keydown", manejarTecla);
-
-        return () => window.removeEventListener("keydown", manejarTecla);
-    }, [categoriaEditando]);
-
-    const registrarCategoria = async (e) => {
+    const nueva = () => { setNombre(""); setDescripcion(""); setIdEditar(null); setModalAbierto(true); };
+    const editar = (c) => { setNombre(c.nombre || ""); setDescripcion(c.descripcion || ""); setIdEditar(c.id_categoria); setModalAbierto(true); };
+    const cerrar = () => { if (!guardando) setModalAbierto(false); };
+    const guardar = async (e) => {
         e.preventDefault();
-
-        const mensajeValidacion = validarCategoria(nombre, descripcion);
-
-        if (mensajeValidacion) {
-            setMensaje("");
-            setError(mensajeValidacion);
-            return;
-        }
-
+        if (!nombre.trim() || nombre.trim().length > 100) return setAviso({ mensaje: "El nombre es obligatorio y admite hasta 100 caracteres.", tipo: "error" });
+        if (descripcion.trim().length > 255) return setAviso({ mensaje: "La descripción no puede superar los 255 caracteres.", tipo: "error" });
+        setGuardando(true);
         try {
-            setError("");
-            setMensaje("");
-
-            await solicitar("/categorias", {
-                method: "POST",
-                body: JSON.stringify({
-                    nombre: nombre.trim(),
-                    descripcion: descripcion.trim()
-                })
-            });
-
-            setMensaje("Categoría registrada correctamente.");
-            limpiarFormulario();
-            cargarCategorias();
-        } catch (err) {
-            setError(err.message);
-        }
+            await solicitar(idEditar ? `/categorias/${idEditar}` : "/categorias", { method: idEditar ? "PUT" : "POST", body: JSON.stringify({ nombre: nombre.trim(), descripcion: descripcion.trim() }) });
+            await cargarCategorias(); setModalAbierto(false);
+            setAviso({ mensaje: idEditar ? "Categoría modificada correctamente." : "Categoría registrada correctamente.", tipo: "exito" });
+        } catch (err) { setAviso({ mensaje: err.message, tipo: "error" }); }
+        finally { setGuardando(false); }
     };
-
-    const editarCategoria = (categoria) => {
-        setCategoriaEditando({
-            id: categoria.id_categoria,
-            nombre: categoria.nombre,
-            descripcion: categoria.descripcion || ""
-        });
-        setErrorEdicion("");
-        setError("");
-        setMensaje("");
-    };
-
-    const guardarEdicion = async (e) => {
-        e.preventDefault();
-
-        const mensajeValidacion = validarCategoria(
-            categoriaEditando.nombre,
-            categoriaEditando.descripcion
-        );
-
-        if (mensajeValidacion) {
-            setErrorEdicion(mensajeValidacion);
-            return;
-        }
-
+    const eliminar = async () => {
+        if (!confirmacion) return;
+        setEliminando(true);
         try {
-            setGuardandoEdicion(true);
-            setErrorEdicion("");
-
-            await solicitar(`/categorias/${categoriaEditando.id}`, {
-                method: "PUT",
-                body: JSON.stringify({
-                    nombre: categoriaEditando.nombre.trim(),
-                    descripcion: categoriaEditando.descripcion.trim()
-                })
-            });
-
-            cerrarEdicion();
-            setMensaje("Categoría modificada correctamente.");
-            cargarCategorias();
-        } catch (err) {
-            setErrorEdicion(err.message);
-        } finally {
-            setGuardandoEdicion(false);
-        }
+            await solicitar(`/categorias/${confirmacion.id}`, { method: "DELETE" });
+            await cargarCategorias(); setConfirmacion(null);
+            setAviso({ mensaje: "Categoría eliminada correctamente.", tipo: "exito" });
+        } catch (err) { setAviso({ mensaje: err.message, tipo: "error" }); }
+        finally { setEliminando(false); }
     };
 
-    const eliminarCategoria = async (id) => {
-        try {
-            setEliminando(true);
-            setError("");
-            setMensaje("");
-
-            await solicitar(`/categorias/${id}`, {
-                method: "DELETE"
-            });
-
-            setMensaje("Categoría eliminada correctamente.");
-            cargarCategorias();
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setEliminando(false);
-            setCategoriaAEliminar(null);
-        }
-    };
-
-    return (
-        <main className="pagina-inventario">
-            <header className="encabezado-dashboard">
-                <div>
-                    <h1>Gestión de categorías</h1>
-                    <p>Organizá los productos de tu kiosco.</p>
-                </div>
-            </header>
-
-            <section className="seccion-inventario">
-                <h2>Registrar categoría</h2>
-
-                <form
-                    className="formulario-inventario"
-                    onSubmit={registrarCategoria}
-                >
-                    {/* Cada campo agrupa su etiqueta y su input */}
-                    <div className="campo">
-                        <label htmlFor="nombreCategoria">Nombre</label>
-                        <input
-                            id="nombreCategoria"
-                            type="text"
-                            value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
-                            placeholder="Nombre de la categoría"
-                            maxLength={100}
-                            required
-                        />
-                    </div>
-
-                    <div className="campo">
-                        <label htmlFor="descripcionCategoria">Descripción</label>
-                        <input
-                            id="descripcionCategoria"
-                            type="text"
-                            value={descripcion}
-                            onChange={(e) => setDescripcion(e.target.value)}
-                            placeholder="Descripción"
-                            maxLength={255}
-                        />
-                    </div>
-
-                    {/* Botones en una fila aparte */}
-                    <div className="acciones-formulario">
-                        <button type="submit">Registrar categoría</button>
-                    </div>
-                </form>
-
-                {error && <p className="mensaje-error">{error}</p>}
-                {mensaje && <p className="mensaje-exito">{mensaje}</p>}
-            </section>
-
-            <section className="seccion-inventario">
-                <div className="encabezado-tabla">
-                    <h2>Categorías registradas</h2>
-
-                    <input
-                        type="search"
-                        className="buscador"
-                        aria-label="Buscar"
-                        placeholder="Buscar por nombre o descripción"
-                        value={busqueda}
-                        onChange={(e) => setBusqueda(e.target.value)}
-                    />
-                </div>
-
-                {cargando ? (
-                    <p>Cargando categorías...</p>
-                ) : (
-                    <div className="tabla-contenedor">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nombre</th>
-                                    <th>Descripción</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {categoriasFiltradas.map((categoria) => (
-                                    <tr key={categoria.id_categoria}>
-                                        <td>{categoria.nombre}</td>
-                                        <td>{categoria.descripcion}</td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    editarCategoria(categoria)
-                                                }
-                                            >
-                                                Editar
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setCategoriaAEliminar(categoria)
-                                                }
-                                            >
-                                                Eliminar
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-
-                                {categoriasFiltradas.length === 0 && (
-                                    <tr>
-                                        <td colSpan="3">
-                                            {categorias.length === 0
-                                                ? "No hay categorías registradas."
-                                                : `No se encontraron categorías para "${busqueda}".`}
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </section>
-
-            {/* VENTANA PARA CONFIRMAR LA ELIMINACIÓN */}
-            {categoriaAEliminar && (
-                <VentanaConfirmacion
-                    titulo="¿Eliminar categoría?"
-                    procesando={eliminando}
-                    onConfirmar={() =>
-                        eliminarCategoria(categoriaAEliminar.id_categoria)
-                    }
-                    onCancelar={() => setCategoriaAEliminar(null)}
-                >
-                    <p>
-                        Vas a eliminar <strong>{categoriaAEliminar.nombre}</strong>.
-                    </p>
-                    <p>Solo se puede eliminar si no tiene productos.</p>
-                </VentanaConfirmacion>
-            )}
-
-            {/* VENTANA EMERGENTE PARA MODIFICAR UNA CATEGORÍA */}
-            {categoriaEditando && (
-                <div className="modal-fondo" onClick={cerrarEdicion}>
-                    <div
-                        className="modal-ventana"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="tituloModalCategoria"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <button
-                            type="button"
-                            className="modal-cerrar"
-                            onClick={cerrarEdicion}
-                            aria-label="Cerrar"
-                        >
-                            ×
-                        </button>
-
-                        <h2 id="tituloModalCategoria">Modificar categoría</h2>
-
-                        <form
-                            className="formulario-inventario"
-                            onSubmit={guardarEdicion}
-                        >
-                            <div className="campo">
-                                <label htmlFor="editarNombreCategoria">Nombre</label>
-                                <input
-                                    id="editarNombreCategoria"
-                                    type="text"
-                                    value={categoriaEditando.nombre}
-                                    onChange={(e) =>
-                                        setCategoriaEditando({
-                                            ...categoriaEditando,
-                                            nombre: e.target.value
-                                        })
-                                    }
-                                    maxLength={100}
-                                    autoFocus
-                                    required
-                                />
-                            </div>
-
-                            <div className="campo">
-                                <label htmlFor="editarDescripcionCategoria">
-                                    Descripción
-                                </label>
-                                <input
-                                    id="editarDescripcionCategoria"
-                                    type="text"
-                                    value={categoriaEditando.descripcion}
-                                    onChange={(e) =>
-                                        setCategoriaEditando({
-                                            ...categoriaEditando,
-                                            descripcion: e.target.value
-                                        })
-                                    }
-                                    maxLength={255}
-                                />
-                            </div>
-
-                            {errorEdicion && (
-                                <p className="mensaje-error">{errorEdicion}</p>
-                            )}
-
-                            <div className="acciones-formulario">
-                                <button type="submit" disabled={guardandoEdicion}>
-                                    {guardandoEdicion ? "Guardando..." : "Guardar cambios"}
-                                </button>
-
-                                <button type="button" onClick={cerrarEdicion}>
-                                    Cancelar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-        </main>
-    );
+    return <main className="pagina-inventario pagina-categorias">
+        <Notificacion mensaje={aviso.mensaje} tipo={aviso.tipo} />
+        <BannerInterno etiqueta="URBAN MARKET / ORGANIZACIÓN" titulo="Organizá tu inventario" descripcion="Agrupá tus productos por categorías y encontrá todo más fácilmente." imagen={imagenBanner} accion={<button className="boton-principal" type="button" onClick={nueva}>＋ Nueva categoría</button>} />
+        <section className="seccion-inventario inventario-panel"><div className="panel-titulo"><div><h2>Categorías registradas</h2><p>{filtradas.length} categoría(s)</p></div><label className="campo-busqueda"><span>⌕</span><input aria-label="Buscar categoría" placeholder="Buscar categoría..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} /></label></div>
+            {error && <p className="mensaje-error">{error}</p>}
+            {cargando ? <div className="estado-vacio">Cargando categorías...</div> : <div className="tabla-contenedor tabla-urban"><table><thead><tr><th>Categoría</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{filtradas.map((c) => <tr key={c.id_categoria}><td><div className="producto-celda"><img src={obtenerImagenInventario("", c.nombre)} alt="" loading="lazy" /><strong>{c.nombre}</strong></div></td><td>{c.descripcion || "Sin descripción"}</td><td><span className="estado-stock estado-neutral">Activa</span></td><td><div className="acciones-tabla"><button type="button" className="accion-editar" onClick={() => editar(c)}>Editar</button><button type="button" className="accion-eliminar" onClick={() => setConfirmacion({ id: c.id_categoria, nombre: c.nombre })}>Eliminar</button></div></td></tr>)}{filtradas.length === 0 && <tr><td colSpan="4" className="tabla-vacia">No se encontraron categorías.</td></tr>}</tbody></table></div>}
+        </section>
+        {modalAbierto && <div className="modal-fondo" onMouseDown={(e) => { if (e.target === e.currentTarget) cerrar(); }}><section className="modal-ventana modal-formulario modal-categoria" role="dialog" aria-modal="true" aria-labelledby="titulo-categoria"><header className="modal-cabecera"><div><span className="eyebrow-urban">URBAN MARKET</span><h2 id="titulo-categoria">{idEditar ? "Modificar categoría" : "Nueva categoría"}</h2><p>Completá la información de la categoría.</p></div><button type="button" className="modal-cerrar" onClick={cerrar} disabled={guardando} aria-label="Cerrar">×</button></header><form onSubmit={guardar} className="formulario-modal"><label>Nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={100} required autoFocus /></label><label>Descripción<input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={255} /></label><div className="acciones-modal"><button type="button" className="boton-secundario" onClick={cerrar} disabled={guardando}>Cancelar</button><button type="submit" className="boton-principal" disabled={guardando}>{guardando ? "Guardando..." : idEditar ? "Guardar cambios" : "Registrar categoría"}</button></div></form></section></div>}
+        {confirmacion && <VentanaConfirmacion titulo="Eliminar categoría" textoConfirmar="Sí, eliminar" procesando={eliminando} onCancelar={() => !eliminando && setConfirmacion(null)} onConfirmar={eliminar}>¿Querés eliminar <strong>{confirmacion.nombre}</strong>? Solo se podrá eliminar si no tiene productos asociados.</VentanaConfirmacion>}
+    </main>;
 }
-
 export default Categorias;

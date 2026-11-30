@@ -32,7 +32,13 @@ El sistema cuenta con autenticación de usuarios y permite que cada usuario admi
 - Gestión de categorías.
 - Control de stock.
 - Alertas de productos con stock bajo.
-- Panel principal.
+- Panel principal con portada Urban Market y accesos de administración.
+- Interfaz responsive para escritorio, notebook, tablet y celular.
+- Búsqueda por nombre y filtro por categoría en productos.
+- Paginación del listado de productos.
+- Formularios de alta y edición en ventanas modales.
+- Confirmaciones visuales antes de eliminar registros.
+- Notificaciones de éxito y error según la respuesta de la API.
 - Reportes.
 - Protección de rutas.
 - Validación de formularios.
@@ -229,6 +235,10 @@ Las tablas de productos y categorías se relacionan con los usuarios para manten
 - Variables de configuración almacenadas en `.env`.
 - Si el token vence, el frontend cierra la sesión y vuelve al login.
 
+
+## Interfaz Urban Market
+
+La interfaz utiliza una paleta oscura con acentos amarillos y dorados. El Dashboard incluye un banner ilustrado con efectos CSS livianos; las páginas de productos y categorías utilizan modales, notificaciones y tablas adaptables. En pantallas pequeñas, la navegación se convierte en un menú desplegable.
 
 ## Comprobaciones del proyecto
 

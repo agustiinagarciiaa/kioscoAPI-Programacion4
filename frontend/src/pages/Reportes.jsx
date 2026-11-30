@@ -1,5 +1,8 @@
 
+import { Link } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
+import BannerInterno from "../components/BannerInterno";
+import imagenBanner from "../assets/productos/golosinas.jpg";
 
 function Reportes() {
     // Pedimos todos los productos y calculamos el resumen en el navegador.
@@ -81,13 +84,8 @@ function Reportes() {
     };
 
     return (
-        <main className="pagina-inventario">
-            <header className="encabezado-dashboard">
-                <div>
-                    <h1>Reportes del inventario</h1>
-                    <p>Resumen general del kiosco.</p>
-                </div>
-            </header>
+        <main className="pagina-inventario pagina-reportes">
+            <BannerInterno etiqueta="URBAN MARKET / ANÁLISIS" titulo="Conocé tu negocio" descripcion="Consultá el estado de tu inventario, revisá sus valores y descargá tus reportes." imagen={imagenBanner} accion={<Link className="boton-principal" to="/dashboard">Volver al inicio</Link>} />
 
             {cargando ? (
                 <p>Cargando reportes...</p>
@@ -168,23 +166,22 @@ function Reportes() {
                             </div>
                         )}
 
-                        {/* Botones del reporte en una misma fila */}
-                        <div className="acciones-tabla">
-                            <button
-                                type="button"
-                                onClick={descargarReporte}
-                                disabled={productos.length === 0}
-                            >
-                                Descargar reporte CSV
-                            </button>
+                        <button
+                            type="button"
+                            onClick={descargarReporte}
+                            disabled={productos.length === 0}
+                            style={{ marginTop: "20px" }}
+                        >
+                            Descargar reporte CSV
+                        </button>
 
-                            <button
-                                type="button"
-                                onClick={cargarReporte}
-                            >
-                                Actualizar reporte
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={cargarReporte}
+                            style={{ marginTop: "20px", marginLeft: "10px" }}
+                        >
+                            Actualizar reporte
+                        </button>
                     </section>
                 </>
             )}

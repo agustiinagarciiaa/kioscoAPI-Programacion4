@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContextBase";
+import ilustracionMercado from "../assets/banner.jpg";
 
 // Página de inicio. El menú lateral lo pone LayoutPrivado
 // (igual que en las demás páginas privadas).
@@ -25,29 +26,41 @@ function Dashboard() {
                 </div>
             </header>
 
-            {/* BIENVENIDA */}
-            <section className="bienvenida-panel">
+           
+{/* BIENVENIDA */}
+<section className="bienvenida-panel">
 
-                <div>
-                    <span className="etiqueta-bienvenida">
-                        TU ESPACIO DE GESTIÓN
-                    </span>
+    <div>
+        <span className="etiqueta-bienvenida">
+            URBAN MARKET
+        </span>
 
-                    <h2>
-                        ¡Hola, {usuario?.nombre || "usuario"}!
-                    </h2>
+        <h2>
+            ¡Hola, {usuario?.nombre || "usuario"}!
+        </h2>
 
-                    <p>
-                        Bienvenido/a a TuKiosco. Desde acá podés
-                        administrar y controlar el inventario de tu kiosco.
-                    </p>
-                </div>
+        <p>
+            Bienvenido/a a URBAN MARKET. Mantené tu inventario organizado
+            y hacé crecer tu negocio con nuestra plataforma de gestión de inventario.
+        </p>
 
-                <div className="ilustracion-bienvenida">
-                    <span>🏪</span>
-                </div>
+        {/* BENEFICIOS DEBAJO DE LOS TEXTOS */}
+        <div className="beneficios-inicio">
+            <span>⚡ Rápido</span>
+            <span>🛡 Seguro</span>
+            <span>▥ Organizado</span>
+        </div>
+    </div>
 
-            </section>
+    <div className="ilustracion-bienvenida">
+        <img
+            src={ilustracionMercado}
+            alt="Banner de Urban Market"
+        />
+    </div>
+
+</section>
+
 
             {/* ACCESOS PRINCIPALES */}
             <section className="seccion-accesos">
@@ -63,7 +76,7 @@ function Dashboard() {
 
                     <article className="tarjeta-dashboard tarjeta-productos">
                         <div className="icono-tarjeta icono-azul">
-                            🍫
+                            ▦
                         </div>
 
                         <span className="categoria-tarjeta">
@@ -84,7 +97,7 @@ function Dashboard() {
 
                     <article className="tarjeta-dashboard tarjeta-categorias">
                         <div className="icono-tarjeta icono-lavanda">
-                            🏷️
+                            ◇
                         </div>
 
                         <span className="categoria-tarjeta">
@@ -105,7 +118,7 @@ function Dashboard() {
 
                     <article className="tarjeta-dashboard tarjeta-stock">
                         <div className="icono-tarjeta icono-naranja">
-                            📦
+                            ◷
                         </div>
 
                         <span className="categoria-tarjeta">
@@ -126,7 +139,7 @@ function Dashboard() {
 
                     <article className="tarjeta-dashboard tarjeta-reportes">
                         <div className="icono-tarjeta icono-verde">
-                            🧾
+                            ▤
                         </div>
 
                         <span className="categoria-tarjeta">
@@ -150,7 +163,7 @@ function Dashboard() {
             </section>
 
             <footer className="footer-dashboard">
-                TuKiosco · Sistema de gestión de inventario
+                Urban Market · Sistema de gestión de inventario
             </footer>
 
         </section>

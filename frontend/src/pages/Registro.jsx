@@ -57,7 +57,7 @@ function Registro() {
 
     return (
         <main className="pagina-auth">
-            <section className="tarjeta-auth">
+            <section className="tarjeta-auth tarjeta-registro">
                 <h1>Inventario Kiosco</h1>
                 <p>Creá tu cuenta para comenzar.</p>
 

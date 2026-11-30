@@ -35,7 +35,7 @@ function Login() {
 
     return (
         <main className="pagina-auth">
-            <section className="tarjeta-auth">
+            <section className="tarjeta-auth tarjeta-login">
                 <h1>Inventario Kiosco</h1>
                 <p>Ingresá a tu cuenta para administrar el negocio.</p>
 

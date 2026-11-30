@@ -1,1 +1,29 @@
 /* Los estilos generales están definidos en index.css. */
+
+/* Fotografías locales del inventario Urban Market */
+.foto-inventario-tabla {
+    display: block;
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+    border: 1px solid #eee8d8;
+    background: #fffaf0;
+    box-shadow: 0 3px 10px rgba(32, 35, 38, .08);
+}
+.foto-categoria-tabla {
+    width: 82px;
+    height: 66px;
+}
+.pagina-productos table, .pagina-categorias table, .pagina-stock table {
+    min-width: 760px;
+}
+.pagina-productos td:first-child, .pagina-categorias td:first-child,
+.pagina-stock td:first-child {
+    width: 96px;
+}
+@media (max-width: 700px) {
+    .foto-inventario-tabla { width: 58px; height: 58px; }
+    .foto-categoria-tabla { width: 68px; height: 58px; }
+}
