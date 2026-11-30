@@ -1971,3 +1971,544 @@ body{background:#101113;color:var(--urban-text)}
 @media (prefers-reduced-motion: reduce) {
     .bienvenida-panel > div:first-child, .bienvenida-panel .ilustracion-bienvenida img { animation: none !important; }
 }
+
+
+
+/* =====================================================
+   AJUSTE RESPONSIVE FINAL - URBAN MARKET
+   No se oculta contenido: cada vista puede desplazarse
+   si la altura física de la pantalla no alcanza.
+===================================================== */
+html, body, #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+.layout-dashboard {
+    display: grid;
+    grid-template-columns: clamp(205px, 18vw, 250px) minmax(0, 1fr);
+    width: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.menu-lateral {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.contenido-seccion {
+    width: 100%;
+    min-width: 0;
+    height: 100dvh;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.contenido-dashboard {
+    width: 100%;
+    min-height: 100%;
+    padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.4vw, 38px);
+}
+
+.barra-superior {
+    margin-bottom: clamp(8px, 1.5vh, 16px);
+    padding-bottom: clamp(8px, 1.5vh, 16px);
+}
+
+.bienvenida-panel {
+    min-height: clamp(125px, 19vh, 185px);
+    margin: clamp(10px, 1.8vh, 18px) 0;
+    padding: clamp(18px, 2.3vw, 30px);
+}
+
+.bienvenida-panel h2 {
+    font-size: clamp(19px, 2vw, 27px);
+}
+
+.bienvenida-panel p {
+    max-width: 540px;
+    font-size: clamp(11px, .9vw, 13px);
+    line-height: 1.5;
+}
+
+.seccion-accesos {
+    margin-top: clamp(8px, 1.5vh, 16px);
+}
+
+.titulo-seccion-dashboard {
+    margin-bottom: clamp(8px, 1.2vh, 13px);
+}
+
+.tarjetas-dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(9px, 1.2vw, 16px);
+}
+
+.tarjeta-dashboard {
+    min-width: 0;
+    padding: clamp(13px, 1.4vw, 20px);
+}
+
+.tarjeta-dashboard p {
+    min-height: 0;
+    font-size: clamp(11px, .9vw, 13px);
+}
+
+.footer-dashboard {
+    margin-top: clamp(12px, 2vh, 22px);
+}
+
+/* Notebooks y ventanas medianas: las cuatro tarjetas en 2 x 2 */
+@media (min-width: 701px) and (max-width: 1150px) {
+    .layout-dashboard {
+        grid-template-columns: 195px minmax(0, 1fr);
+    }
+
+    .contenido-dashboard {
+        padding: 13px 18px;
+    }
+
+    .bienvenida-panel {
+        min-height: 118px;
+        margin: 9px 0 12px;
+        padding: 15px 19px;
+    }
+
+    .bienvenida-panel h2 {
+        font-size: 20px;
+        margin: 4px 0;
+    }
+
+    .bienvenida-panel p {
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .beneficios-inicio {
+        gap: 6px;
+        margin-top: 9px;
+    }
+
+    .beneficios-inicio span {
+        padding: 5px 9px;
+        font-size: 10px;
+    }
+
+    .tarjetas-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, auto));
+        gap: 9px;
+    }
+
+    .tarjeta-dashboard {
+        padding: 11px 13px;
+    }
+
+    .icono-tarjeta {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 6px;
+        font-size: 17px;
+    }
+
+    .tarjeta-dashboard h3 {
+        font-size: 15px;
+        margin: 3px 0;
+    }
+
+    .tarjeta-dashboard p {
+        margin-bottom: 7px;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .tarjeta-dashboard a {
+        font-size: 10px;
+    }
+}
+
+/* Escritorios grandes: cuatro accesos en una fila */
+@media (min-width: 1450px) {
+    .tarjetas-dashboard {
+        gap: 18px;
+    }
+
+    .tarjeta-dashboard {
+        padding: 22px;
+    }
+}
+
+/* Pantallas con poca altura: compactar espacios, nunca ocultar */
+@media (min-width: 701px) and (max-height: 720px) {
+    .contenido-dashboard {
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+
+    .barra-superior {
+        margin-bottom: 5px;
+        padding-bottom: 7px;
+    }
+
+    .bienvenida-panel {
+        min-height: 100px;
+        margin: 7px 0;
+        padding: 11px 16px;
+    }
+
+    .bienvenida-panel h2 {
+        font-size: 18px;
+    }
+
+    .bienvenida-panel p {
+        font-size: 10px;
+        line-height: 1.3;
+    }
+
+    .beneficios-inicio {
+        margin-top: 6px;
+    }
+
+    .beneficios-inicio span {
+        padding: 4px 8px;
+        font-size: 9px;
+    }
+
+    .titulo-seccion-dashboard {
+        margin-bottom: 6px;
+    }
+
+    .tarjetas-dashboard {
+        gap: 7px;
+    }
+
+    .tarjeta-dashboard {
+        padding: 8px 10px;
+    }
+
+    .icono-tarjeta {
+        width: 27px;
+        height: 27px;
+        margin-bottom: 3px;
+        font-size: 14px;
+    }
+
+    .tarjeta-dashboard p {
+        margin-bottom: 4px;
+        font-size: 10px;
+    }
+
+    .footer-dashboard {
+        margin-top: 7px;
+        padding-top: 4px;
+    }
+}
+
+/* Celulares: cabecera compacta y navegación desplegable */
+@media (max-width: 700px) {
+    .layout-dashboard {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    .menu-lateral {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 10px 13px;
+        overflow: visible;
+    }
+
+    .encabezado-menu-movil {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .marca-dashboard {
+        gap: 9px;
+        padding: 0;
+    }
+
+    .logo-dashboard {
+        width: 37px;
+        height: 37px;
+        flex: 0 0 37px;
+    }
+
+    .marca-dashboard h2 {
+        font-size: 16px;
+    }
+
+    .marca-dashboard span {
+        font-size: 9px;
+    }
+
+    .boton-menu-movil {
+        display: inline-flex;
+    }
+
+    .menu-separador,
+    .menu-inferior {
+        display: none;
+    }
+
+    .navegacion-dashboard {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        padding-top: 10px;
+        margin-top: 10px;
+        border-top: 1px solid #3b4144;
+    }
+
+    .menu-lateral.menu-abierto .navegacion-dashboard {
+        display: flex;
+    }
+
+    .contenido-seccion {
+        width: 100%;
+        height: auto;
+        min-height: calc(100dvh - 60px);
+        overflow: visible;
+    }
+
+    .contenido-dashboard,
+    .pagina-inventario {
+        width: 100%;
+        min-height: 0;
+        padding: 16px 13px;
+    }
+
+    .barra-superior {
+        align-items: flex-start;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+    }
+
+    .barra-superior h1 {
+        font-size: 23px;
+    }
+
+    .bienvenida-panel {
+        min-height: 160px;
+        margin: 12px 0;
+        padding: 18px 15px;
+    }
+
+    .bienvenida-panel > div:first-child {
+        width: 72%;
+        padding-right: 0;
+    }
+
+    .bienvenida-panel h2 {
+        font-size: 20px;
+    }
+
+    .bienvenida-panel p {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .bienvenida-panel .ilustracion-bienvenida {
+        width: 55% !important;
+        right: -7% !important;
+    }
+
+    .beneficios-inicio {
+        gap: 6px;
+        margin-top: 9px;
+    }
+
+    .beneficios-inicio span {
+        padding: 5px 8px;
+        font-size: 9px;
+    }
+
+    .titulo-seccion-dashboard {
+        margin-bottom: 9px;
+    }
+
+    .titulo-seccion-dashboard h2 {
+        font-size: 17px;
+    }
+
+    .titulo-seccion-dashboard p {
+        font-size: 11px;
+    }
+
+    .tarjetas-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .tarjeta-dashboard {
+        min-height: 0;
+        padding: 12px 10px;
+    }
+
+    .icono-tarjeta {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 7px;
+        font-size: 17px;
+    }
+
+    .tarjeta-dashboard h3 {
+        font-size: 14px;
+    }
+
+    .tarjeta-dashboard p {
+        margin-bottom: 8px;
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .tarjeta-dashboard a {
+        font-size: 10px;
+    }
+
+    .footer-dashboard {
+        margin-top: 16px;
+        padding-top: 9px;
+    }
+
+    .pagina-inventario .encabezado-dashboard {
+        margin-bottom: 13px;
+        padding: 16px;
+    }
+
+    .pagina-inventario .seccion-inventario {
+        margin-top: 13px;
+        padding: 13px;
+    }
+
+    .pagina-productos .formulario-inventario {
+        grid-template-columns: 1fr;
+    }
+
+    .tabla-contenedor {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pagina-productos table {
+        min-width: 680px;
+    }
+
+    .paginacion-urban {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+        font-size: 11px;
+    }
+
+    .paginacion-urban > div {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .paginacion-urban button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
+
+/* Celulares angostos: se conserva el contenido y se compactan tarjetas */
+@media (max-width: 380px) {
+    .tarjetas-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .tarjeta-dashboard {
+        padding: 10px 8px;
+    }
+
+    .tarjeta-dashboard h3 {
+        font-size: 13px;
+    }
+
+    .tarjeta-dashboard p {
+        font-size: 9px;
+    }
+
+    .tarjeta-dashboard a {
+        font-size: 9px;
+    }
+}
+
+/* Inventario: los diez registros se muestran por página.
+   La tabla permite desplazamiento horizontal en pantallas angostas. */
+.pagina-productos .tabla-contenedor {
+    max-width: 100%;
+}
+
+.pagina-productos .paginacion-urban {
+    margin-top: 14px;
+}
+
+
+/* Buscador de productos: lupa visible y foco accesible */
+.campo-busqueda {
+    gap: 10px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.campo-busqueda:focus-within {
+    border-color: #d8b84e;
+    box-shadow: 0 0 0 3px rgba(216, 184, 78, .13);
+}
+.campo-busqueda .icono-busqueda {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.campo-busqueda input[type="search"] {
+    appearance: none;
+    -webkit-appearance: none;
+}
+.campo-busqueda input[type="search"]::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+@media (max-width: 700px) {
+    .filtros-inventario {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .campo-busqueda {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+    }
+    .filtros-inventario select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}

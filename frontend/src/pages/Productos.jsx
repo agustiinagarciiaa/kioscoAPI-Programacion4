@@ -9,7 +9,7 @@ import BannerInterno from "../components/BannerInterno";
 import imagenBanner from "../assets/productos/bebidas.jpg";
 
 const FORM_INICIAL = { nombre: "", descripcion: "", precio: "", stock: "", stock_minimo: "5", id_categoria: "" };
-const POR_PAGINA = 8;
+const POR_PAGINA = 10;
 const dinero = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
 
 function Productos() {
@@ -81,7 +81,7 @@ function Productos() {
             <section className="seccion-inventario inventario-panel">
                 <div className="panel-titulo"><div><h2>Productos registrados</h2><p>{filtrados.length} resultado(s) en tu inventario</p></div></div>
                 <div className="filtros-inventario">
-                    <label className="campo-busqueda"><span>⌕</span><input aria-label="Buscar producto" placeholder="Buscar por nombre..." value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }} /></label>
+                    <label className="campo-busqueda"><svg className="icono-busqueda" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" /></svg><input aria-label="Buscar producto" type="search" placeholder="Buscar productos..." value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }} /></label>
                     <select aria-label="Filtrar por categoría" value={filtroCategoria} onChange={(e) => { setFiltroCategoria(e.target.value); setPagina(1); }}><option value="todas">Todas las categorías</option>{categorias.map((c) => <option key={c.id_categoria} value={c.id_categoria}>{c.nombre}</option>)}</select>
                 </div>
                 {error && <p className="mensaje-error">{error}</p>}{errorCategorias && <p className="mensaje-error">{errorCategorias}</p>}

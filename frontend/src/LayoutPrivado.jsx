@@ -30,9 +30,9 @@ function LayoutPrivado({ children }) {
 
                 <div className="encabezado-menu-movil">
                     <div className="marca-dashboard">
-                    <div className="logo-dashboard">K</div>
+                    <div className="logo-dashboard">U</div>
 
-                    <div>
+                    <div className="logo-urban">
                         <h2>Urban Market</h2>
                         <span>Gestión de inventario</span>
                     </div>
