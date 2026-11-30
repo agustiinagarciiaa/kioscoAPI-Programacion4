@@ -21,12 +21,14 @@ const conexion = mysql.createPool({
 // Probamos la conexión al iniciar para avisar por consola si algo falla.
 conexion.getConnection((error, conexionPrueba) => {
     if (error) {
-        console.error("Error al conectar con MySQL:", error.message);
+        console.error("ERROR COMPLETO DE MYSQL:");
+        console.error(error);
+        console.error("Código:", error.code);
+        console.error("Mensaje:", error.message);
+        console.error("Número:", error.errno);
         return;
     }
 
     console.log("Conexión a MySQL establecida correctamente");
     conexionPrueba.release();
 });
-
-module.exports = conexion;
