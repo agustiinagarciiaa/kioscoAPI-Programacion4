@@ -33,8 +33,10 @@ function LayoutPrivado({ children }) {
                     <div className="logo-dashboard">U</div>
 
                     <div className="logo-urban">
-                        <h2>Urban Market</h2>
-                        <span>Gestión de inventario</span>
+                        <h2>Urban
+                            <span>Market</span>
+                        </h2>
+                        <span className="descripcion-logo" >Gestión de inventario</span>
                     </div>
                     </div>
                     <button

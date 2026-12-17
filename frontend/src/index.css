@@ -972,15 +972,9 @@ body {
                 border-color 0.25s ease;
 }
 
-/* Detalle amarillo superior */
+/* Detalle amarillo superior acorde al borde redondeado */
 .tarjeta-dashboard::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: #f5c542;
+    content: none;
 }
 
 /* Efecto al pasar el mouse */
@@ -1265,8 +1259,8 @@ body{background:#101113;color:var(--urban-text)}
 .seccion-accesos{margin-top:24px}
 .titulo-seccion-dashboard h2{color:#fff}.titulo-seccion-dashboard p{color:var(--urban-muted)}
 .tarjetas-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.tarjeta-dashboard{min-height:155px;height:100%;padding:19px 21px;display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto 1fr auto;column-gap:13px;align-items:center;background:linear-gradient(145deg,#202227,#17191c);border:1px solid var(--urban-line);border-radius:17px;box-shadow:0 9px 26px #0002;transition:transform .22s,border-color .22s,box-shadow .22s}
-.tarjeta-dashboard:hover{transform:translateY(-3px);border-color:#e9bd4c66;box-shadow:0 14px 34px #0005}
+.tarjeta-dashboard{min-height:155px;height:100%;padding:19px 21px;display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto 1fr auto;column-gap:13px;align-items:center;overflow:hidden;background:linear-gradient(145deg,#202227,#17191c);border:1px solid var(--urban-line);border-top:3px solid #f5c542;border-radius:17px;box-shadow:0 9px 26px #0002;transition:transform .22s,border-color .22s,box-shadow .22s}
+.tarjeta-dashboard:hover{transform:translateY(-3px);border-color:#e9bd4c66;border-top-color:#ffd45b;box-shadow:0 14px 34px #0005}
 .icono-tarjeta{grid-row:1/4;width:42px;height:42px;border-radius:13px;background:#f4c54218;color:#f5cd60;display:grid;place-items:center;font-size:1.3rem}
 .icono-azul,.icono-lavanda,.icono-naranja,.icono-verde{background:#f4c54218;color:#f5cd60}
 .categoria-tarjeta{grid-column:2;color:#c5a44e;font-size:.62rem;letter-spacing:.16em;font-weight:800}
@@ -1440,7 +1434,7 @@ body{background:#101113;color:var(--urban-text)}
         height: auto;
         min-height: 165px;
         padding: 20px;
-        overflow: visible;
+        overflow: hidden;
         align-content: start;
     }
 
@@ -1526,7 +1520,7 @@ body{background:#101113;color:var(--urban-text)}
     .tarjeta-dashboard {
         height: auto;
         min-height: 145px;
-        overflow: visible;
+        overflow: hidden;
     }
 
     .tarjeta-dashboard p {
@@ -2510,5 +2504,233 @@ body {
         width: 100%;
         min-width: 0;
         box-sizing: border-box;
+    }
+}
+
+
+/* =====================================================
+   ALERTA DE STOCK BAJO + WHATSAPP / GMAIL
+   ===================================================== */
+.alerta-stock-bajo {
+    margin: 16px 0 20px;
+    padding: 18px 20px;
+    border-radius: 17px;
+    border: 1px solid rgba(244, 197, 66, 0.38);
+    border-left: 4px solid #f4c542;
+    background: linear-gradient(145deg, #242016, #181a1f);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    color: #f6f6f3;
+}
+.alerta-stock-bajo.alerta-stock-ok {
+    border-color: rgba(114, 196, 139, 0.32);
+    border-left-color: #72c48b;
+    background: linear-gradient(145deg, #18231d, #17191d);
+}
+.alerta-stock-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.alerta-stock-titulo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+.alerta-stock-icono {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(244, 197, 66, 0.16);
+    color: #f5cd60;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+.alerta-stock-ok .alerta-stock-icono {
+    background: rgba(114, 196, 139, 0.16);
+    color: #8bd6a2;
+}
+.alerta-stock-etiquetas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+.alerta-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f4c542;
+    color: #171717;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.alerta-stock-ok .alerta-badge {
+    background: #8bd6a2;
+}
+.alerta-conteo {
+    color: #f2cf72;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+.alerta-stock-titulo h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.04rem;
+}
+.alerta-link-ver {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(244, 197, 66, 0.32);
+    background: rgba(244, 197, 66, 0.12);
+    color: #f5d36a;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.alerta-link-ver:hover {
+    background: rgba(244, 197, 66, 0.22);
+}
+.alerta-stock-lista {
+    list-style: none;
+    margin: 13px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px 14px;
+}
+.alerta-stock-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: #e4e5e7;
+}
+.alerta-stock-lista li strong {
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.alerta-stock-lista li span {
+    color: #f3c85c;
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: 0.74rem;
+}
+.alerta-stock-mas {
+    color: #a5a7ad !important;
+    font-style: italic;
+}
+.alerta-stock-envio {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+.alerta-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.alerta-campo label {
+    color: #c7c8cc;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.alerta-campo input {
+    background: #111316 !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+}
+.alerta-campo input:focus {
+    border-color: #f4c542 !important;
+    box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.18) !important;
+}
+.alerta-input-grupo {
+    display: flex;
+    gap: 8px;
+}
+.alerta-input-grupo input {
+    flex: 1;
+    min-width: 0;
+}
+.boton-guardar-wsp {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(244, 197, 66, 0.35);
+    background: #282b31;
+    color: #f5d36a;
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.boton-guardar-wsp:hover {
+    background: #333740;
+}
+.alerta-botones-envio {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.boton-whatsapp {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 16px;
+    background: #25d366;
+    color: #0e1f14;
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+.boton-whatsapp:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+.boton-gmail {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 10px 16px;
+    background: #262930;
+    color: #f5f5f3;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+.boton-gmail:hover {
+    background: #323640;
+}
+.alerta-estado {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+.alerta-estado-ok {
+    color: #8bd6a2;
+}
+.alerta-estado-error {
+    color: #f18b8b;
+}
+@media (max-width: 700px) {
+    .alerta-stock-envio {
+        grid-template-columns: 1fr;
+    }
+    .alerta-input-grupo {
+        flex-direction: column;
     }
 }

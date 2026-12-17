@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
 import { obtenerImagenInventario } from "../utils/imagenesInventario";
 import BannerInterno from "../components/BannerInterno";
+import AlertaStockBajo from "../components/AlertaStockBajo";
 import imagenBanner from "../assets/productos/galletitas.jpg";
 
 function StockBajo() {
@@ -17,6 +18,14 @@ function StockBajo() {
     return (
         <main className="pagina-inventario pagina-stock">
             <BannerInterno etiqueta="URBAN MARKET / CONTROL" titulo="Controlá tus existencias" descripcion="Detectá a tiempo los productos que necesitan reposición y mantené tu kiosco abastecido." imagen={imagenBanner} accion={<Link className="boton-principal" to="/dashboard">Volver al inicio</Link>} />
+
+            {!cargando && !error && (
+                <AlertaStockBajo
+                    productos={productos}
+                    mostrarConfigSiempre={true}
+                    mostrarLinkStock={false}
+                />
+            )}
 
             <section className="seccion-inventario">
                 <h2>Productos que necesitan reposición</h2>

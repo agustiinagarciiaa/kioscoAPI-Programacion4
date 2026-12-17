@@ -9,11 +9,13 @@ const mysql = require("mysql2");
 // Si una conexión se cae, el pool abre otra y la API sigue funcionando.
 // Los modelos lo usan igual que antes: conexion.query(sql, valores, callback).
 const conexion = mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    port: Number(process.env.DB_PORT) || 3306,
+    host: process.env.DB_HOST || process.env.MYSQLHOST,
+    user: process.env.DB_USER || process.env.MYSQLUSER,
+    password: process.env.DB_PASSWORD !== undefined
+        ? process.env.DB_PASSWORD
+        : process.env.MYSQLPASSWORD,
+    database: process.env.DB_NAME || process.env.MYSQLDATABASE,
+    port: Number(process.env.DB_PORT || process.env.MYSQLPORT) || 3306,
     waitForConnections: true,
     connectionLimit: 10
 });
@@ -30,5 +32,15 @@ conexion.getConnection((error, conexionPrueba) => {
     }
 
     console.log("Conexión a MySQL establecida correctamente");
-    conexionPrueba.release();
+    conexion.query(
+        "SELECT COUNT(*) AS total FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND COLUMN_NAME = 'whatsapp'",
+        (errCol, filas) => {
+            if (!errCol && filas[0]?.total === 0) {
+                conexion.query("ALTER TABLE usuarios ADD COLUMN whatsapp VARCHAR(30) NULL", () => {});
+            }
+            conexionPrueba.release();
+        }
+    );
 });
+
+module.exports = conexion;

@@ -6,6 +6,8 @@ import { obtenerImagenInventario } from "../utils/imagenesInventario";
 import Notificacion from "../components/Notificacion";
 import VentanaConfirmacion from "../components/VentanaConfirmacion";
 import BannerInterno from "../components/BannerInterno";
+import AlertaStockBajo from "../components/AlertaStockBajo";
+import { filtrarStockBajo } from "../utils/alertasStock";
 import imagenBanner from "../assets/productos/bebidas.jpg";
 
 const FORM_INICIAL = { nombre: "", descripcion: "", precio: "", stock: "", stock_minimo: "5", id_categoria: "" };
@@ -14,6 +16,7 @@ const dinero = new Intl.NumberFormat("es-AR", { style: "currency", currency: "AR
 
 function Productos() {
     const { productos, cargando, error, cargarProductos } = useProductos();
+    const productosBajo = useMemo(() => filtrarStockBajo(productos), [productos]);
     const { datos: categorias, cargando: cargandoCategorias, error: errorCategorias } = useFetch("/categorias");
     const [busqueda, setBusqueda] = useState("");
     const [filtroCategoria, setFiltroCategoria] = useState("todas");
@@ -57,7 +60,17 @@ function Productos() {
             await solicitar(idEditar ? `/productos/${idEditar}` : "/productos", { method: idEditar ? "PUT" : "POST", body: JSON.stringify(datos) });
             await cargarProductos();
             setModalAbierto(false);
-            setAviso({ mensaje: idEditar ? "Producto modificado correctamente." : "Producto registrado correctamente.", tipo: "exito" });
+            if (stock <= minimo) {
+                setAviso({
+                    mensaje: `Stock bajo: "${datos.nombre}" necesita reposición (stock ${stock} / mín. ${minimo}).`,
+                    tipo: "advertencia"
+                });
+            } else {
+                setAviso({
+                    mensaje: idEditar ? "Producto modificado correctamente." : "Producto registrado correctamente.",
+                    tipo: "exito"
+                });
+            }
         } catch (err) { setAviso({ mensaje: err.message, tipo: "error" }); }
         finally { setGuardando(false); }
     };
@@ -78,6 +91,7 @@ function Productos() {
         <main className="pagina-inventario pagina-productos">
             <Notificacion mensaje={aviso.mensaje} tipo={aviso.tipo} />
             <BannerInterno etiqueta="URBAN MARKET / INVENTARIO" titulo="Gestioná tus productos" descripcion="Organizá tu catálogo, actualizá precios y mantené cada producto bajo control." imagen={imagenBanner} accion={<button className="boton-principal" type="button" onClick={abrirNuevo}>＋ Nuevo producto</button>} />
+            <AlertaStockBajo productos={productosBajo} />
             <section className="seccion-inventario inventario-panel">
                 <div className="panel-titulo"><div><h2>Productos registrados</h2><p>{filtrados.length} resultado(s) en tu inventario</p></div></div>
                 <div className="filtros-inventario">

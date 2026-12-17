@@ -211,9 +211,81 @@ const login = (req, res) => {
                 usuario: {
                     id_usuario: usuario.id_usuario,
                     nombre: usuario.nombre,
-                    email: usuario.email
+                    email: usuario.email,
+                    whatsapp: usuario.whatsapp || ""
                 }
             });
+        });
+    });
+};
+
+// ==========================================
+// 3. OBTENER PERFIL DEL USUARIO
+// ==========================================
+const obtenerPerfil = (req, res) => {
+    const idUsuario = req.usuario.id_usuario;
+
+    usuarioModel.buscarPorId(idUsuario, (error, resultados) => {
+        if (error) {
+            return res.status(500).json({
+                mensaje: "Error al consultar el perfil"
+            });
+        }
+
+        if (resultados.length === 0) {
+            return res.status(404).json({
+                mensaje: "Usuario no encontrado"
+            });
+        }
+
+        const usuario = resultados[0];
+        res.status(200).json({
+            usuario: {
+                id_usuario: usuario.id_usuario,
+                nombre: usuario.nombre,
+                email: usuario.email,
+                whatsapp: usuario.whatsapp || ""
+            }
+        });
+    });
+};
+
+// ==========================================
+// 4. ACTUALIZAR WHATSAPP DE ALERTAS
+// ==========================================
+const actualizarWhatsapp = (req, res) => {
+    const idUsuario = req.usuario.id_usuario;
+    const { whatsapp } = req.body || {};
+
+    if (whatsapp !== undefined && whatsapp !== null && typeof whatsapp !== "string") {
+        return res.status(400).json({
+            mensaje: "El número de WhatsApp debe ser texto"
+        });
+    }
+
+    const limpio = typeof whatsapp === "string" ? whatsapp.trim() : "";
+    const soloDigitos = limpio.replace(/\D/g, "");
+
+    if (limpio && (soloDigitos.length < 8 || soloDigitos.length > 15)) {
+        return res.status(400).json({
+            mensaje: "Ingresá un número de WhatsApp válido (con código de país y área, entre 8 y 15 dígitos)"
+        });
+    }
+
+    const valorGuardar = limpio ? soloDigitos : null;
+
+    usuarioModel.actualizarWhatsapp(idUsuario, valorGuardar, (error) => {
+        if (error) {
+            return res.status(500).json({
+                mensaje: "Error al guardar el número de WhatsApp"
+            });
+        }
+
+        res.status(200).json({
+            mensaje: valorGuardar
+                ? "Número de WhatsApp guardado correctamente"
+                : "Número de WhatsApp eliminado",
+            whatsapp: valorGuardar || ""
         });
     });
 };
@@ -226,5 +298,7 @@ const login = (req, res) => {
 // Exportamos las funciones para utilizarlas en las rutas.
 module.exports = {
     registrar,
-    login
+    login,
+    obtenerPerfil,
+    actualizarWhatsapp
 };

@@ -11,6 +11,7 @@ const router = express.Router();
 
 // Importamos el controlador de autenticación.
 const authController = require("../controllers/authController");
+const verificarToken = require("../middleware/authMiddleware");
 
 
 // ==========================================
@@ -22,6 +23,10 @@ router.post("/registro", authController.registrar);
 
 // Ruta para iniciar sesión.
 router.post("/login", authController.login);
+
+// Rutas del perfil del usuario autenticado.
+router.get("/perfil", verificarToken, authController.obtenerPerfil);
+router.put("/whatsapp", verificarToken, authController.actualizarWhatsapp);
 
 
 // ==========================================

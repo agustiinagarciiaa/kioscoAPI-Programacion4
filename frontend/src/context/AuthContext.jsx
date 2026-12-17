@@ -57,6 +57,25 @@ export function AuthProvider({ children }) {
         };
     }, []);
 
+    // Sincronizamos el perfil del usuario al iniciar (por ejemplo, su WhatsApp guardado).
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        if (!token || tokenVencido(token)) return;
+
+        let activo = true;
+        solicitar("/auth/perfil")
+            .then((datos) => {
+                if (!activo || !datos?.usuario) return;
+                localStorage.setItem("usuario", JSON.stringify(datos.usuario));
+                setUsuario(datos.usuario);
+            })
+            .catch(() => {});
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
     // Iniciamos sesión.
     const login = async (email, password) => {
         const datos = await solicitar("/auth/login", {
@@ -87,6 +106,23 @@ export function AuthProvider({ children }) {
         });
     };
 
+    // Guardamos el número de WhatsApp para alertas de stock bajo.
+    const actualizarWhatsapp = async (whatsapp) => {
+        const datos = await solicitar("/auth/whatsapp", {
+            method: "PUT",
+            body: JSON.stringify({ whatsapp })
+        });
+
+        setUsuario((actual) => {
+            if (!actual) return actual;
+            const actualizado = { ...actual, whatsapp: datos.whatsapp || "" };
+            localStorage.setItem("usuario", JSON.stringify(actualizado));
+            return actualizado;
+        });
+
+        return datos;
+    };
+
     // Cerramos sesión.
     const logout = () => {
         localStorage.removeItem("token");
@@ -101,6 +137,7 @@ export function AuthProvider({ children }) {
                 usuario,
                 login,
                 registrar,
+                actualizarWhatsapp,
                 logout
             }}
         >

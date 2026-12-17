@@ -6,10 +6,40 @@ require("dotenv").config();
 const app = express();
 
 // ==========================================
+// CONFIGURACIÓN DE CORS
+// ==========================================
+
+const origenesPermitidos = [
+    "http://localhost:5173",
+    "https://urban-market-one.vercel.app",
+    ...(process.env.FRONTEND_URL
+        ? process.env.FRONTEND_URL.split(",").map((u) => u.trim()).filter(Boolean)
+        : [])
+];
+
+const corsOptions = {
+    origin: (origin, callback) => {
+        if (
+            !origin ||
+            origenesPermitidos.includes(origin) ||
+            /^https:\/\/urban-market-[a-z0-9-]+\.vercel\.app$/i.test(origin)
+        ) {
+            return callback(null, true);
+        }
+        return callback(new Error("Origen no permitido por CORS"));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true
+};
+
+// CORS debe ejecutarse antes de las rutas
+app.use(cors(corsOptions));
+
+// ==========================================
 // CONFIGURACIÓN GENERAL
 // ==========================================
 
-app.use(cors());
 app.use(express.json());
 
 // ==========================================
@@ -48,9 +78,6 @@ app.use((req, res) => {
 // MANEJO DE ERRORES INESPERADOS
 // ==========================================
 
-// Si llega un JSON mal escrito o falla algo que no controlamos,
-// respondemos siempre en JSON (y no con una página HTML de error).
-// eslint-disable-next-line no-unused-vars
 app.use((error, req, res, next) => {
     if (error.type === "entity.parse.failed") {
         return res.status(400).json({
